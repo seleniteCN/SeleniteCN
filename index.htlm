@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Selenite · Cotizador CNY → ARS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+      color: #eef3f9;
+      background-color: #16243a;
+      background-image:
+        radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 0),
+        radial-gradient(rgba(182, 206, 235, 0.06) 1px, transparent 0),
+        radial-gradient(circle at 18% 12%, rgba(168, 36, 56, 0.16), transparent 42%),
+        radial-gradient(circle at 85% 88%, rgba(168, 36, 56, 0.14), transparent 44%),
+        linear-gradient(160deg, #1b2d47 0%, #142236 52%, #0e1828 100%);
+      background-size: 28px 28px, 19px 19px, 100% 100%, 100% 100%, 100% 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 410px;
+      background: #1d2f49;
+      border: 1.5px solid #486284;
+      border-radius: 28px;
+      padding: 26px 20px 22px;
+      box-shadow: 0 18px 44px rgba(5, 10, 18, 0.55);
+      position: relative;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 84px;
+      height: 3px;
+      background: #a82438;
+      border-radius: 0 0 4px 4px;
+    }
+
+    .decor-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+    .butterfly { width: 40px; height: 36px; }
+    .butterfly.right { transform: scaleX(-1); }
+    .cat-hero { width: 112px; height: 94px; display: block; }
+
+    .brand { text-align: center; margin-top: 4px; }
+    .brand-eyebrow {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 0.7rem;
+      letter-spacing: 0.32em;
+      text-transform: uppercase;
+      color: #a9bed8;
+      font-weight: 600;
+    }
+
+    h1 {
+      margin: 2px 0 0;
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-style: italic;
+      font-size: 2.55rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      line-height: 1.05;
+      color: #f4f7fb;
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 12px auto 18px;
+      width: 150px;
+    }
+    .divider-line {
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, #8ca5c4, transparent);
+    }
+
+    .field-wrap {
+      background: #142236;
+      border: 1.5px solid #3c5475;
+      border-radius: 18px;
+      padding: 13px 14px;
+    }
+
+    label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-weight: 600;
+      color: #a9bed8;
+      margin-bottom: 6px;
+    }
+
+    .input-row { display: flex; align-items: center; gap: 8px; }
+    .currency-tag {
+      font-family: "Space Grotesk", sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      color: #f4f7fb;
+      background: #283f5e;
+      border: 1px solid #4d688c;
+      padding: 6px 11px;
+      border-radius: 10px;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      border: none;
+      background: transparent;
+      font-family: "Space Grotesk", sans-serif;
+      font-variant-numeric: tabular-nums;
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: #ffffff;
+      outline: none;
+    }
+    input[type="number"]::placeholder { color: #6b84a6; }
+
+    .result-box {
+      margin-top: 15px;
+      border-radius: 20px;
+      padding: 18px 14px;
+      text-align: center;
+      background: #121f32;
+      border: 1.5px solid #8a2335;
+      color: #f4f7fb;
+    }
+
+    .result-label {
+      font-size: 0.72rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: #b8c9de;
+      font-weight: 600;
+    }
+
+    .result-amount {
+      margin-top: 6px;
+      font-family: "Space Grotesk", sans-serif;
+      font-variant-numeric: tabular-nums;
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .rate-note {
+      margin-top: 6px;
+      font-size: 0.8rem;
+      color: #9db4cf;
+    }
+
+    .actions {
+      margin-top: 14px;
+      display: flex;
+      gap: 10px;
+    }
+
+    button {
+      flex: 1;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      border-radius: 14px;
+      padding: 12px 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-copy {
+      background: #a82438;
+      color: #ffffff;
+      border: 1px solid #c9465a;
+    }
+
+    .btn-clear {
+      background: #243854;
+      color: #c7d6e8;
+      border: 1px solid #486284;
+    }
+
+    .toast {
+      margin-top: 10px;
+      min-height: 18px;
+      text-align: center;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #d98290;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="decor-top" aria-hidden="true">
+      <svg class="butterfly" viewBox="0 0 64 56">
+        <path d="M32 28 C22 8, 5 10, 8 25 C10 33, 21 34, 32 30 Z" fill="#cfdcef" stroke="#7d95b5" stroke-width="1.2" />
+        <path d="M32 31 C22 33, 12 43, 19 49 C25 53, 30 43, 32 34 Z" fill="#b4c8e2" stroke="#7d95b5" stroke-width="1.2" />
+        <path d="M32 28 C42 8, 59 10, 56 25 C54 33, 43 34, 32 30 Z" fill="#cfdcef" stroke="#7d95b5" stroke-width="1.2" />
+        <path d="M32 31 C42 33, 52 43, 45 49 C39 53, 34 43, 32 34 Z" fill="#b4c8e2" stroke="#7d95b5" stroke-width="1.2" />
+        <rect x="30.8" y="16" width="2.4" height="26" rx="1.2" fill="#a82438" />
+      </svg>
+
+      <svg class="cat-hero" viewBox="0 0 120 100">
+        <path d="M78 12 A28 28 0 1 0 92 60 A23 23 0 1 1 78 12 Z" fill="#9eb5d1" opacity="0.38" />
+        <path d="M27 49 L22 18 L50 33 Z" fill="#e6edf6" stroke="#7e97b8" stroke-width="2" stroke-linejoin="round" />
+        <path d="M93 49 L98 18 L70 33 Z" fill="#e6edf6" stroke="#7e97b8" stroke-width="2" stroke-linejoin="round" />
+        <path d="M31 44 L27 26 L45 35 Z" fill="#c95b6c" opacity="0.55" />
+        <path d="M89 44 L93 26 L75 35 Z" fill="#c95b6c" opacity="0.55" />
+        <ellipse cx="60" cy="58" rx="39" ry="31" fill="#e6edf6" stroke="#7e97b8" stroke-width="2" />
+        <circle cx="44" cy="56" r="4.2" fill="#1e2d42" />
+        <circle cx="76" cy="56" r="4.2" fill="#1e2d42" />
+        <circle cx="42.7" cy="54.4" r="1.4" fill="#ffffff" />
+        <circle cx="74.7" cy="54.4" r="1.4" fill="#ffffff" />
+        <polygon points="60,62 56.5,66.5 63.5,66.5" fill="#b3394c" />
+        <path d="M53.5 70.5 Q56.8 74.5 60 69.8 Q63.2 74.5 66.5 70.5" fill="none" stroke="#3c5475" stroke-width="1.9" stroke-linecap="round" />
+        <path d="M22 59 L35 61 M21 67 L35 66 M98 59 L85 61 M99 67 L85 66" stroke="#7e97b8" stroke-width="1.6" stroke-linecap="round" />
+        <path d="M52 84 L41 91 L45 80 Z" fill="#a82438" stroke="#d96b7c" stroke-width="1.1" />
+        <path d="M68 84 L79 91 L75 80 Z" fill="#a82438" stroke="#d96b7c" stroke-width="1.1" />
+        <circle cx="60" cy="83" r="5.5" fill="#c22e45" stroke="#e39ba6" stroke-width="1.2" />
+      </svg>
+
+      <svg class="butterfly right" viewBox="0 0 64 56">
+        <path d="M32 28 C22 8, 5 10, 8 25 C10 33, 21 34, 32 30 Z" fill="#cfdcef" stroke="#7d95b5" stroke-width="1.2" />
+        <path d="M32 31 C22 33, 12 43, 19 49 C25 53, 30 43, 32 34 Z" fill="#b4c8e2" stroke="#7d95b5" stroke-width="1.2" />
+        <path d="M32 28 C42 8, 59 10, 56 25 C54 33, 43 34, 32 30 Z" fill="#cfdcef" stroke="#7d95b5" stroke-width="1.2" />
+        <path d="M32 31 C42 33, 52 43, 45 49 C39 53, 34 43, 32 34 Z" fill="#b4c8e2" stroke="#7d95b5" stroke-width="1.2" />
+        <rect x="30.8" y="16" width="2.4" height="26" rx="1.2" fill="#a82438" />
+      </svg>
+    </div>
+
+    <div class="brand">
+      <div class="brand-eyebrow">Cotizador</div>
+      <h1>Selenite</h1>
+    </div>
+
+    <div class="divider" aria-hidden="true">
+      <div class="divider-line"></div>
+      <svg width="12" height="12" viewBox="0 0 24 24">
+        <path fill="#b82b42" d="M12 2 L14.4 9.6 L22 12 L14.4 14.4 L12 22 L9.6 14.4 L2 12 L9.6 9.6 Z" />
+      </svg>
+      <div class="divider-line"></div>
+    </div>
+
+    <div class="field-wrap">
+      <label for="cnyInput"><span>Monto en yuanes</span><span>CNY / RMB</span></label>
+      <div class="input-row">
+        <span class="currency-tag">¥</span>
+        <input id="cnyInput" type="number" inputmode="decimal" min="0" step="any" placeholder="0" />
+      </div>
+    </div>
+
+    <section class="result-box" aria-live="polite">
+      <div class="result-label">Total estimado</div>
+      <div id="arsResult" class="result-amount">$0</div>
+      <div id="rateNote" class="rate-note">Referencia: 1 CNY = $255 ARS</div>
+    </section>
+
+    <div class="actions">
+      <button id="copyBtn" class="btn-copy" type="button">Copiar monto</button>
+      <button id="clearBtn" class="btn-clear" type="button">Limpiar</button>
+    </div>
+    <div id="toast" class="toast" role="status"></div>
+  </main>
+
+  <script>
+    const VALOR_YUAN = 255;
+    const cnyInput = document.getElementById("cnyInput");
+    const arsResult = document.getElementById("arsResult");
+    const rateNote = document.getElementById("rateNote");
+    const copyBtn = document.getElementById("copyBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const toast = document.getElementById("toast");
+
+    rateNote.textContent = `Referencia: 1 CNY = $${VALOR_YUAN.toLocaleString("es-AR")} ARS`;
+
+    function updateCalculation() {
+      const raw = parseFloat(cnyInput.value);
+      const amount = Number.isFinite(raw) && raw > 0 ? raw : 0;
+      arsResult.textContent = "$" + Math.round(amount * VALOR_YUAN).toLocaleString("es-AR");
+    }
+
+    cnyInput.addEventListener("input", updateCalculation);
+    copyBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(arsResult.textContent);
+        toast.textContent = `Copiado: ${arsResult.textContent}`;
+      } catch {
+        toast.textContent = "No se pudo copiar automáticamente";
+      }
+      setTimeout(() => { toast.textContent = ""; }, 2000);
+    });
+    clearBtn.addEventListener("click", () => {
+      cnyInput.value = "";
+      toast.textContent = "";
+      updateCalculation();
+    });
+    updateCalculation();
+  </script>
+</body>
+</html>
